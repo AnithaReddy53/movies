@@ -1,37 +1,58 @@
+
 var express = require('express');
 const Movie = require('../models/movie');
 var router = express.Router();
 
-/* GET home page. */
-router.get('/', function(req, res, next) {
-  res.render('index', { title: 'Express' });
+// Home route
+router.get('/', (req, res) => {
+  res.json({
+    message: "Movie Ticket Backend is running successfully"
+  });
 });
-router.get('/view',(req,res)=>{
+
+// View all movies
+router.get('/view', (req, res) => {
   Movie.find({})
-  .then((data)=>res.json(data))
-  .catch((err)=>console.log(err))
+    .then((data) => res.json(data))
+    .catch((err) => {
+      res.status(500).json({ message: err.message });
+    });
 });
-router.post('/add',(req,res)=>{
-  var p1=req.body;
+
+// Add movie
+router.post('/add', (req, res) => {
+  var p1 = req.body;
+
   Movie.create(p1)
-  .then(()=>res.json({"status":"movie added successfully"}))
-  .catch((err)=>console.log(err))
+    .then(() => {
+      res.json({ status: "movie added successfully" });
+    })
+    .catch((err) => {
+      res.status(500).json({ message: err.message });
+    });
 });
-router.get('/Movie',(req,res)=>{
-  const {search} = req.query;
+
+// Search movies
+router.get('/Movie', (req, res) => {
+  const { search } = req.query;
+
+  if (!search) {
+    return res.status(400).json({
+      message: "Please provide a search value"
+    });
+  }
+
   Movie.find({
-    $or:[{movieName:{$regex:search,$options:'i'}
-    },
-    {
-      moviereleasedate:{$regex:search,$options:'i'}
-    },
-    {
-      movielocation:{$regex:search,$options:'i'}
-    }
-  ]
+    $or: [
+      { movieName: { $regex: search, $options: 'i' } },
+      { moviereleasedate: { $regex: search, $options: 'i' } },
+      { movielocation: { $regex: search, $options: 'i' } }
+    ]
   })
-  .then((data)=>res.json(data))
-  .catch((err)=>console.log(err))
-})
+    .then((data) => res.json(data))
+    .catch((err) => {
+      res.status(500).json({ message: err.message });
+    });
+});
 
 module.exports = router;
